@@ -22,6 +22,8 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
   // Login Function
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,7 +32,11 @@ export default function Home() {
     setError("");
 
     try {
-      const res = await fetch("http://localhost:5000/api/auth/login", {
+      if (!API_URL) {
+        throw new Error("API URL is not configured. Please contact support.");
+      }
+
+      const res = await fetch(`${API_URL}/api/auth/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -47,13 +53,16 @@ export default function Home() {
         throw new Error(data.error || "Invalid credentials");
       }
 
+      if (!data.token) {
+        throw new Error("Login successful, but authentication token was not received.");
+      }
+
       // Save login details
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
 
       // Redirect to dashboard
       router.push("/dashboard");
-
     } catch (err: unknown) {
       const message =
         err instanceof Error
@@ -68,10 +77,8 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex bg-slate-50">
-
       {/* LEFT SIDE: Branding */}
       <div className="hidden lg:flex lg:w-1/2 bg-slate-900 relative overflow-hidden flex-col justify-between p-12 text-white">
-
         {/* Background Gradients */}
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0">
           <div className="absolute -top-[20%] -left-[10%] w-[70%] h-[70%] rounded-full bg-indigo-600/30 blur-[120px]" />
@@ -81,7 +88,6 @@ export default function Home() {
 
         {/* Branding */}
         <div className="relative z-10">
-
           <div className="flex items-center gap-3 mb-10">
             <div className="bg-indigo-500 p-2 rounded-xl">
               <ShieldCheck className="w-6 h-6 text-white" />
@@ -114,12 +120,9 @@ export default function Home() {
 
       {/* RIGHT SIDE: Login Form */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12">
-
         <div className="w-full max-w-md space-y-8">
-
           {/* Header */}
           <div className="text-center lg:text-left">
-
             <h2 className="text-3xl font-bold text-slate-900 tracking-tight">
               Welcome back
             </h2>
@@ -127,12 +130,10 @@ export default function Home() {
             <p className="mt-2 text-sm text-slate-500">
               Please enter your corporate credentials to sign in.
             </p>
-
           </div>
 
           {/* Login Form */}
           <form onSubmit={handleLogin} className="mt-8 space-y-5">
-
             {/* Error Message */}
             {error && (
               <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm border border-red-200 flex items-center">
@@ -142,13 +143,11 @@ export default function Home() {
 
             {/* Email */}
             <div className="space-y-1">
-
               <label className="text-sm font-medium text-slate-700">
                 Email Address
               </label>
 
               <div className="relative">
-
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
 
                 <input
@@ -159,15 +158,12 @@ export default function Home() {
                   required
                   className="w-full pl-10 pr-4 py-3 rounded-lg border border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
                 />
-
               </div>
             </div>
 
             {/* Password */}
             <div className="space-y-1">
-
               <div className="flex items-center justify-between">
-
                 <label className="text-sm font-medium text-slate-700">
                   Password
                 </label>
@@ -178,11 +174,9 @@ export default function Home() {
                 >
                   Forgot password?
                 </a>
-
               </div>
 
               <div className="relative">
-
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
 
                 <input
@@ -205,13 +199,11 @@ export default function Home() {
                     <Eye className="h-5 w-5" />
                   )}
                 </button>
-
               </div>
             </div>
 
             {/* Remember Me */}
             <div className="flex items-center">
-
               <input
                 type="checkbox"
                 id="remember"
@@ -224,7 +216,6 @@ export default function Home() {
               >
                 Remember me for 30 days
               </label>
-
             </div>
 
             {/* Submit Button */}
@@ -233,7 +224,6 @@ export default function Home() {
               disabled={loading}
               className="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all"
             >
-
               {loading ? (
                 <>
                   <Loader2 className="animate-spin -ml-1 mr-2 h-5 w-5" />
@@ -245,14 +235,11 @@ export default function Home() {
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </>
               )}
-
             </button>
-
           </form>
 
           {/* Footer / Support */}
           <p className="text-center text-sm text-slate-500 mt-6">
-
             Don't have an account?{" "}
 
             <a
@@ -261,9 +248,7 @@ export default function Home() {
             >
               Contact IT Support
             </a>
-
           </p>
-
         </div>
       </div>
     </div>

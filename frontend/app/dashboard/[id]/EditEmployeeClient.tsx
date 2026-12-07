@@ -71,7 +71,7 @@ export default function EditEmployeePage({ id }: { id: string }) {
 
       try {
         const res = await fetch(
-          `http://localhost:5000/api/employees/${id}`,
+          `${process.env.NEXT_PUBLIC_API_URL}/api/employees/${id}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -166,7 +166,7 @@ export default function EditEmployeePage({ id }: { id: string }) {
       };
 
       const res = await fetch(
-        `http://localhost:5000/api/employees/${id}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/employees/${id}`,
         {
           method: "PUT",
           headers: {
